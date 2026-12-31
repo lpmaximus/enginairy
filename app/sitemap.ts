@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/src/lib/siteUrl";
 import { routing, htmlLang, type Locale } from "@/src/i18n/routing";
 import { getPathname } from "@/src/i18n/navigation";
+import { EM_BREVE } from "@/src/lib/emBreve";
 
 // Regerado a cada 1h. Só páginas públicas: projeto de cliente não entra em
 // sitemap, e as rotas logadas já estão bloqueadas no robots.ts.
@@ -37,7 +38,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const now = new Date();
 
-  return STATIC_ROUTES.flatMap(({ href, priority, changeFrequency }) =>
+  // Na espera só a home responde; as outras rotas redirecionam para ela.
+  const rotas = EM_BREVE ? STATIC_ROUTES.filter((r) => r.href === "/") : STATIC_ROUTES;
+
+  return rotas.flatMap(({ href, priority, changeFrequency }) =>
     routing.locales.map((locale: Locale) => ({
       url: `${base}${getPathname({ href, locale })}`,
       lastModified: now,

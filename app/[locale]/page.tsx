@@ -4,6 +4,9 @@ import { alternatesFor } from "@/src/lib/seo";
 import type { Locale } from "@/src/i18n/routing";
 import BudgetForm from "@/app/components/BudgetForm";
 import { localizePath } from "@/src/i18n/localizePath";
+import EmBreve from "@/app/components/em-breve/EmBreve";
+import { TEXTOS } from "@/app/components/em-breve/textos";
+import { EM_BREVE } from "@/src/lib/emBreve";
 
 export async function generateMetadata({
   params,
@@ -11,6 +14,15 @@ export async function generateMetadata({
   params: Promise<{ locale: Locale }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  if (EM_BREVE) {
+    const { title, description } = TEXTOS[locale].meta;
+    return {
+      title,
+      description,
+      alternates: alternatesFor("/", locale),
+      icons: { icon: "/em-breve/favicon.svg", apple: "/em-breve/apple-touch-icon.png" },
+    };
+  }
   const t = await getTranslations({ locale, namespace: "home" });
   return {
     title: `Enginairy — ${t("title")}`,
@@ -27,6 +39,7 @@ export default async function HomePage({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
+  if (EM_BREVE) return <EmBreve locale={locale} />;
   const t = await getTranslations({ locale, namespace: "home" });
 
   return (

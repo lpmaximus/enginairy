@@ -6,6 +6,7 @@ import { authConfig } from "./auth.config";
 import { routing } from "./src/i18n/routing";
 import { LOCALE_COOKIE, localeFromPathname, resolveLocale } from "./src/i18n/geo";
 import { getPathname } from "./src/i18n/navigation";
+import { abertoNaEspera } from "./src/lib/emBreve";
 
 // Instância própria, edge-safe — NÃO usar `auth` de "@/auth" aqui: aquele
 // módulo importa src/db (Neon) no topo e quebra no Edge Runtime com
@@ -42,6 +43,16 @@ export default auth((req: NextRequest & { auth: Session | null }) => {
   }
 
   if (isNonLocalized(pathname)) return NextResponse.next();
+
+  // ── PÁGINA "EM BREVE" (COMING_SOON=true, ver src/lib/emBreve.ts) ───────
+  // /api e /admin já saíram acima: o formulário e o painel continuam valendo.
+  if (process.env.COMING_SOON === "true") {
+    const prefixo = localeFromPathname(pathname);
+    const semIdioma = prefixo ? pathname.replace(`/${prefixo}`, "") || "/" : pathname;
+    if (!abertoNaEspera(semIdioma)) {
+      return NextResponse.redirect(new URL(prefixo ? `/${prefixo}` : "/", req.url));
+    }
+  }
 
   // ── IDIOMA POR PAÍS ────────────────────────────────────────────────────
   // URL sem prefixo = ainda não sabemos a intenção do visitante. Com prefixo
